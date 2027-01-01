@@ -1,6 +1,8 @@
 """API FastAPI."""
 from typing import Annotated
 
+import gradio as gr
+
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -8,6 +10,7 @@ from pydantic import BaseModel, StringConstraints
 from starlette.exceptions import HTTPException
 
 from app import index, service
+from app.interface import demo
 from app.llm import LLM, LLMGroq, LLMIndisponible
 
 app = FastAPI(title="Copilote RH")
@@ -59,3 +62,7 @@ def poser_question(q: Question, base=Depends(get_base), llm: LLM = Depends(get_l
 @app.get("/sante")
 def sante(base=Depends(get_base)):
     return {"morceaux": len(base.get()["ids"])}
+
+
+# Interface de chat sur /chat (montée après les routes de l'API)
+app = gr.mount_gradio_app(app, demo, path="/chat")
